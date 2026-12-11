@@ -1,0 +1,55 @@
+#pragma once
+
+#include <map>
+#include <vector>
+#include <string>
+#include <cstdint>
+#include "oneinfer/shape.h"
+#include "oneinfer/tensor_view.h"
+
+namespace oneinfer {
+
+class Logger;
+
+class Builder {
+  public:
+   Builder() = default;
+   virtual ~Builder() = default;
+   virtual void Build() = 0;
+};
+
+class InferSession {
+ public:
+  enum Type: int32_t {
+    kTensorRT = 0,
+    kONNXRuntime = 1,
+    kOpenVINO = 2
+  };
+
+  InferSession() = default; 
+  virtual ~InferSession() = default;
+  virtual void Infer() = 0;
+  virtual TensorView GetTensorView(const std::string& tensor_name, bool on_device=false) = 0;
+};
+
+struct AppConfig { };
+
+struct TrtAppConfig: public AppConfig {
+  std::string model_file_path{"data/mnist/mnist.onnx"};
+  std::string engine_file_path{"outputs/mnist.plan"};
+  std::string timing_cache_path{};
+  Logger* log{nullptr};
+  std::map<std::string, Shape> input_shapes{};  // {tensor_name: shape}
+  bool build_always{false};
+  bool allow_tf32{false};
+  size_t workspace_mib{2048u};
+  int warmup_iterations{1};
+  int measured_iterations{3};
+};
+
+extern Builder* CreateTrtBuilder(const TrtAppConfig& config);
+
+extern InferSession* NewTrtInferSession(const TrtAppConfig& config);
+
+  
+} // namespace oneinfer
