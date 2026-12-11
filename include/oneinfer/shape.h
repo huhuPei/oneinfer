@@ -14,8 +14,8 @@ using Shape = Shape32;
 inline size_t Volume(const Shape& shape) {
   std::size_t vol = 1;
   for (int32_t dim : shape) {
-    assert(dim > 0 && "Tensor shape contains dim dynamic.");
-    assert(vol > std::numeric_limits<std::size_t>::max() / static_cast<std::size_t>(dim) &&
+    assert(dim > 0 && "Tensor shape contains dynamic or zero dim.");
+    assert(vol <= std::numeric_limits<std::size_t>::max() / static_cast<std::size_t>(dim) &&
            "Tensor shape volume overflowed.");
     vol *= static_cast<std::size_t>(dim);
   }
