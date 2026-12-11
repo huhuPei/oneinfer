@@ -47,9 +47,16 @@ struct TrtAppConfig: public AppConfig {
   int measured_iterations{3};
 };
 
+struct OvAppConfig: public AppConfig {
+  // Openvino IR、Onnx、PaddlePaddle、TensorFlow、TensorFlow Lite
+  std::string model_file_path{"data/resnet50/ResNet50.onnx"};
+  bool export_ir{false};
+  bool fp16{false};
+};
+
 extern Builder* CreateTrtBuilder(const TrtAppConfig& config);
 
 extern InferSession* NewTrtInferSession(const TrtAppConfig& config);
-
+extern InferSession* NewOvInferSession(const OvAppConfig& config);
   
 } // namespace oneinfer
