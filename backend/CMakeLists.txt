@@ -5,3 +5,7 @@ if (TENSORRT_INCLUDE_DIR AND
     add_subdirectory(tensorrt)
   endif()
 endif()
+
+if (OpenVINO_FOUND)
+  add_subdirectory(openvino)
+endif()
