@@ -1,0 +1,6 @@
+if (TARGET tensorrt_infer)
+  add_subdirectory(mnist)
+  if (OpenCV_FOUND)
+    add_subdirectory(yolo)
+  endif()
+endif()
