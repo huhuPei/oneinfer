@@ -4,3 +4,7 @@ if (TARGET tensorrt_infer)
     add_subdirectory(yolo)
   endif()
 endif()
+
+if (TARGET openvino_infer)
+  add_subdirectory(resnet50)
+endif()
