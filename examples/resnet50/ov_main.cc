@@ -30,7 +30,6 @@ int main () {
     RestnetPreprocess preprocess;
     RestnetPostprocess postprocess;
     of::OvAppConfig config;
-    config.export_ir = true;
     std::unique_ptr<of::InferSession> infer_session;
     infer_session.reset(of::NewOvInferSession(config));
 
