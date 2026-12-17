@@ -4,7 +4,7 @@
 #include <cuda_runtime_api.h>
 
 #define CUDA_CHECK(op) CudaCheck((op), #op, __FILE__, __LINE__)
-#define NULL_CHEKC(ptr) NullCheck((ptr), __FILE__, __LINE__)
+#define NULL_CHECK(ptr) NullCheck((ptr), __FILE__, __LINE__)
 
 inline void CudaCheck(cudaError_t status, const char* op, const char* fname, int line) {    
   if (status != cudaSuccess) {
