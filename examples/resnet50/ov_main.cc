@@ -1,6 +1,7 @@
 #include <string>
 #include <cassert>
 #include <memory>
+#include <chrono>
 
 #include "resnet_process.h"
 #include "oneinfer/infersession.h"
@@ -36,18 +37,22 @@ int main () {
     std::string ppm_path = "data/resnet50/airliner.ppm";
     auto ppm = of::ReadPPMFile(ppm_path);
     
+    auto sync_start = std::chrono::steady_clock::now();
     auto input_tensor = infer_session->GetTensorView("gpu_0/data_0");
     preprocess(ppm, input_tensor);
-
-    infer_session->Infer();
-
-    auto output_tensor = infer_session->GetTensorView("gpu_0/softmax_1");
-    of::Classification class_result = postprocess(output_tensor);
     
+    infer_session->Infer();
+    
+    auto output_tensor = infer_session->GetTensorView("gpu_0/softmax_1");
+    of::Classification class_result = postprocess(output_tensor);    
     printf("class id=%d, confidence=%f\n", class_result.class_id, 
                                           class_result.confidence);
     assert(class_result.class_id == 404 && 
           class_result.confidence > 0.5f);
+    auto sync_stop = std::chrono::steady_clock::now();
+    auto sync_total = std::chrono::duration_cast<std::chrono::milliseconds>(sync_stop - sync_start).count();
+    printf("Total cost %lldms.\n", sync_total);
+
   } catch(const std::exception& exp) {
     fprintf(stderr, "Error: %s\n", exp.what());
     return 1;
