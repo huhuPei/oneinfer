@@ -1,5 +1,6 @@
 #include "trt_infersession.h"
 
+#include <chrono>
 #include <vector>
 #include <algorithm>
 #include <cuda_runtime_api.h>
@@ -120,8 +121,8 @@ inline size_t ByteCountForElems(std::size_t element_count, nvinfer1::DataType da
 }
 
 std::string DefaultTimingCachePath(bool allow_tf32) {
-  return allow_tf32 ? "outputs/tensorrt_timing_tf32.cache"
-                    : "outputs/tensorrt_timing_fp32.cache";
+  return allow_tf32 ? "outputs/cache/tensorrt_timing_tf32.cache"
+                    : "outputs/cache/tensorrt_timing_fp32.cache";
 }
 
 bool HasDynamicInput(const nvinfer1::INetworkDefinition& network) {
@@ -287,19 +288,21 @@ TrtInferSession::TrtInferSession(const TrtAppConfig& config)
     config_.log = logger_.GetLog();
   }
   BuildEngine();
-  printf("BuildEngine ok.\n");
   PrepareRuntime();
-  printf("PrepareRuntime ok.\n");
 }
 
-TrtInferSession::~TrtInferSession() = default;
+TrtInferSession::~TrtInferSession() {
+  CUDA_CHECK(cudaStreamSynchronize(stream_.Get()));
+}
 
 void TrtInferSession::Infer() {
   for (int i = 0; i < tensors_.size(); ++i) {
     auto* tensor = tensors_[i].get();
     if (tensor->IsInput()) {
+      CUDA_CHECK(cudaEventRecord(h2d_start_.Get(), stream_.Get()));
       CUDA_CHECK(cudaMemcpyAsync(tensor->DevData(), tensor->Data(), 
                  tensor->ByteCount(), cudaMemcpyHostToDevice, stream_.Get()));
+      CUDA_CHECK(cudaEventRecord(h2d_stop_.Get(), stream_.Get()));
     }
   }
   CUDA_CHECK(cudaEventRecord(infer_start_.Get(), stream_.Get()));
@@ -309,15 +312,24 @@ void TrtInferSession::Infer() {
   for (int i = 0; i < tensors_.size(); ++i) {
     auto* tensor = tensors_[i].get();
     if (!tensor->IsInput()) {
+      CUDA_CHECK(cudaEventRecord(d2h_start_.Get(), stream_.Get()));
       CUDA_CHECK(cudaMemcpyAsync(tensor->Data(), tensor->DevData(), 
                  tensor->ByteCount(), cudaMemcpyDeviceToHost, stream_.Get()));
+      CUDA_CHECK(cudaEventRecord(d2h_stop_.Get(), stream_.Get()));
     }
   }
-  CUDA_CHECK(cudaStreamSynchronize(stream_.Get()));
+  CUDA_CHECK(cudaEventSynchronize(d2h_stop_.Get()));
   
-  // float ms = 0.0f;
-  // CUDA_CHECK(cudaEventElapsedTime(&ms, infer_start_.Get(), infer_stop_.Get()));
-  // printf("Compute cost %.2fms\n", ms);
+  // float h2d_ms = 0.0f;
+  // float compute_ms = 0.0f;
+  // float d2h_ms = 0.0f;
+
+  // CUDA_CHECK(cudaEventElapsedTime(&h2d_ms, h2d_start_.Get(), h2d_stop_.Get()));  
+  // CUDA_CHECK(cudaEventElapsedTime(&compute_ms, infer_start_.Get(), infer_stop_.Get()));
+  // CUDA_CHECK(cudaEventElapsedTime(&d2h_ms, d2h_start_.Get(), d2h_stop_.Get()));
+  // printf("h2d cost %.2fms\n", h2d_ms);
+  // printf("Compute cost %.2fms\n", compute_ms);
+  // printf("d2h cost %.2fms\n", d2h_ms);
 }
 
 TensorView TrtInferSession::GetTensorView(const std::string& tensor_name, bool on_device) {
@@ -387,7 +399,6 @@ void TrtInferSession::PrepareRuntime() {
   }
   ApplyInputShapesRuntime();
   MakeSpaceForIOTensors();
-  printf("MakeSpaceForIOTensors ok\n");
 }
 
 void TrtInferSession::ApplyInputShapesRuntime() {  
