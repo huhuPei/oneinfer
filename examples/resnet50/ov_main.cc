@@ -28,8 +28,8 @@ struct ResnetPostprocess {
 
 int main () {
   try {
-    RestnetPreprocess preprocess;
-    RestnetPostprocess postprocess;
+    ResnetPreprocess preprocess;
+    ResnetPostprocess postprocess;
     of::OvAppConfig config;
     std::unique_ptr<of::InferSession> infer_session;
     infer_session.reset(of::NewOvInferSession(config));
