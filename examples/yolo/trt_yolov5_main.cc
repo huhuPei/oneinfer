@@ -3,6 +3,8 @@
 #include <cassert>
 #include <cstdlib>
 #include <ctime>
+#include <chrono>
+#include <filesystem>
 
 #include <opencv2/core.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -13,8 +15,6 @@
 #include "oneinfer/logger.h"
 #include "oneinfer/tensor_view.h"
 
-#include <chrono>
-
 namespace of = oneinfer;
 
 struct Yolov5Preprocess {
@@ -23,6 +23,7 @@ struct Yolov5Preprocess {
     if (bgr_images.size() != static_cast<size_t>(tensor.GetShape()[0])) {
       throw std::invalid_argument("Size of input data is inconsistent with the batch dim of tensor shape.");
     }
+    assert(tensor.GetShape().size() == 4 && "Tesnor shape is not 4 dims.");
     cv::Size input_image_size{tensor.GetShape()[3], tensor.GetShape()[2]};
     auto result = oneinfer::BatchPreprocessToNCHW(bgr_images, 
                                                   input_image_size,
@@ -50,8 +51,8 @@ int main() {
     std::unique_ptr<of::InferSession> infer_session;
     infer_session.reset(of::NewTrtInferSession(config));
 
-    std::string image_path1 = "data/yolo/bus.jpg";
-    const cv::Mat bus_image = cv::imread(image_path1, cv::IMREAD_COLOR);
+    std::string src_image_path = "data/yolo/bus.jpg";
+    const cv::Mat bus_image = cv::imread(src_image_path, cv::IMREAD_COLOR);
 
     auto pre_start = std::chrono::steady_clock::now();
     auto input_tensor = infer_session->GetTensorView("images"); 
@@ -82,8 +83,10 @@ int main() {
     printf("Total cost %lldms.\n", total);
 
     cv::Mat annotated = of::DrawDetections(bus_image, detections);
-    std::string image_path2 = "outputs/images/bus_annotated.jpg";
-    cv::imwrite(image_path2, annotated); 
+    std::string image_output_dir = "outputs/images/";
+    std::error_code ec;
+    std::filesystem::create_directories(image_output_dir, ec);
+    cv::imwrite(image_output_dir + "bus_annotated.jpg", annotated); 
   } catch(const std::exception& exp) {
     fprintf(stderr, "Error: %s\n", exp.what());
     return 1;
