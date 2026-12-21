@@ -400,8 +400,8 @@ cv::Mat DrawDetections(const cv::Mat& bgr_image, const std::vector<Detection>& d
   }
 
   cv::Mat output = bgr_image.clone();
-  for (int i = detections.size() - 1; i >= 0; --i) {
-    const Detection& detection = detections[i];
+  for (int i = 0; i < detections.size(); ++i) {
+    const Detection& detection = detections[detections.size() - i - 1];
     const cv::Scalar color((37 * (detection.class_id + 3))  % 255,
                            (17 * (detection.class_id + 7))  % 255,
                            (29 * (detection.class_id + 11)) % 255);
