@@ -9,7 +9,7 @@
 
 namespace of = oneinfer;
 
-struct RestnetPreprocess {
+struct ResnetPreprocess {
   void operator()(const of::Ppm& ppm, const of::TensorView& tensor) {
     assert(tensor.GetShape().size() == 4 && "Tesnor shape is not 4 dims.");
     if (ppm.height != tensor.GetDim(2) || 
@@ -20,7 +20,7 @@ struct RestnetPreprocess {
   }
 };
 
-struct RestnetPostprocess {
+struct ResnetPostprocess {
   of::Classification operator()(const of::TensorView& tensor){
     return of::GetClass(tensor.Data<float>(), tensor.GetShape());
   }
