@@ -22,6 +22,9 @@ class TrtTensor: public Tensor {
 
   virtual bool IsDeviceAccessible() { return cuda_buffer_->DevData() != nullptr; }
 
+  TrtTensor(const TrtTensor&) = delete;
+  void operator=(const TrtTensor&) = delete;
+
  private:
   std::unique_ptr<Buffer> cuda_buffer_;
 };
