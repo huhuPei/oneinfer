@@ -55,9 +55,6 @@ public:
     return {DevData(), Size(), GetShape(), true};
   }
 
-  Tensor(const Tensor&) = delete;
-  void operator=(const Tensor&) = delete;
-
  protected:
   TensorInfo info_;
 };
