@@ -29,10 +29,6 @@ class InferSession {
   InferSession() = default; 
   virtual ~InferSession() = default;
   virtual void Infer() = 0;
-  virtual void InferAsync() = 0;
-  virtual void Wait() = 0;
-  virtual bool IsPending() = 0;
-  virtual void SetSlot(int slot) = 0;
   virtual TensorView GetTensorView(const std::string& tensor_name, bool on_device=false) = 0;
 };
 
