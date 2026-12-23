@@ -29,6 +29,10 @@ class InferSession {
   InferSession() = default; 
   virtual ~InferSession() = default;
   virtual void Infer() = 0;
+  virtual void InferAsync() = 0;
+  virtual void Wait() = 0;
+  virtual bool IsPending() = 0;
+  virtual void SetSlot(int slot) = 0;
   virtual TensorView GetTensorView(const std::string& tensor_name, bool on_device=false) = 0;
 };
 
@@ -36,7 +40,7 @@ struct AppConfig { };
 
 struct TrtAppConfig: public AppConfig {
   std::string model_file_path{"data/mnist/mnist.onnx"};
-  std::string engine_file_path{"outputs/mnist.plan"};
+  std::string engine_file_path{"outputs/engine/mnist.plan"};
   std::string timing_cache_path{};
   Logger* log{nullptr};
   std::map<std::string, Shape> input_shapes{};  // {tensor_name: shape}
