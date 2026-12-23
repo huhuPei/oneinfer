@@ -43,6 +43,7 @@ struct TrtAppConfig: public AppConfig {
   bool build_always{false};
   bool allow_tf32{false};
   size_t workspace_mib{2048u};
+  // Unused following
   int warmup_iterations{1};
   int measured_iterations{3};
 };
