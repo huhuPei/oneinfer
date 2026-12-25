@@ -1,6 +1,8 @@
 #include "mnist_process.h"
 
 #include <cstdint>
+#include <cstring>
+#include <cerrno>
 #include <numeric>
 #include "oneinfer/shape.h"
 
