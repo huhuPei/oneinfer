@@ -2,6 +2,7 @@
 #include <cassert>
 #include <memory>
 #include <chrono>
+#include <iostream>
 
 #include "resnet_process.h"
 #include "oneinfer/infersession.h"
@@ -44,14 +45,14 @@ int main () {
     infer_session->Infer();
     
     auto output_tensor = infer_session->GetTensorView("gpu_0/softmax_1");
-    of::Classification class_result = postprocess(output_tensor);    
-    printf("class id=%d, confidence=%f\n", class_result.class_id, 
-                                          class_result.confidence);
+    of::Classification class_result = postprocess(output_tensor);
+    std::cout << "class id=" << class_result.class_id 
+              << " confidence=" << class_result.confidence << '\n';
     assert(class_result.class_id == 404 && 
           class_result.confidence > 0.5f);
     auto sync_stop = std::chrono::steady_clock::now();
     auto sync_total = std::chrono::duration_cast<std::chrono::milliseconds>(sync_stop - sync_start).count();
-    printf("Total cost %lldms.\n", sync_total);
+    std::cout << "Total cost " << sync_total << "ms" << '\n';
 
   } catch(const std::exception& exp) {
     fprintf(stderr, "Error: %s\n", exp.what());
