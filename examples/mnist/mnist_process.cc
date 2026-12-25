@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstring>
 #include <cerrno>
+#include <cmath>
 #include <numeric>
 #include "oneinfer/shape.h"
 
