@@ -192,18 +192,7 @@ std::vector<LetterboxInfo> BatchPreprocessToNCHW(const std::vector<cv::Mat>& bgr
     throw std::invalid_argument("Batch preprocess expects a positive target size.");
   }
 
-  // if (bgr_images.size() > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
-  //   throw std::runtime_error("Batch size does not fit the int shape metadata.");
-  // }
-
-  // BatchPreprocessResult result;
-  // result.batch_size = static_cast<int>(bgr_images.size());
-  // result.height = input_size.height;
-  // result.width = input_size.width;
-  // result.letterbox_infos.reserve(bgr_images.size());
-  //result.input_tensor.resize(Volume({result.batch_size, 3, input_size.height, input_size.width}));
   std::vector<LetterboxInfo> letterbox_infos;
-
   for (int batch_index = 0; batch_index < bgr_images.size(); ++batch_index) {
     LetterboxResult result = Letterbox(bgr_images[batch_index], input_image_size);
     letterbox_infos.push_back(result.info);
