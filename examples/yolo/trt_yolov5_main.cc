@@ -1,7 +1,6 @@
 #include <memory>
-#include <cstdio>
+#include <iostream>
 #include <cassert>
-#include <cstdlib>
 #include <ctime>
 #include <chrono>
 #include <filesystem>
@@ -68,7 +67,8 @@ int main() {
     std::vector<of::Detection> detections = postprocess(output_tensor, letterbox_infos[0]);
     for (int i = 0; i < detections.size(); ++i) {
       auto& detect = detections[i];
-      printf("[%d]class:%s, confidence:%.2f\n", i, detect.class_name.c_str(), detect.confidence);
+      std::cout << '[' << i << ']' << "class:" << detect.class_name
+                << " confidence:" << std::fixed << std::setprecision(2) << detect.confidence << '\n';
     }
     auto post_stop = std::chrono::steady_clock::now();
     
@@ -77,10 +77,10 @@ int main() {
     auto post_proc = std::chrono::duration_cast<std::chrono::milliseconds>(post_stop - post_start).count();      
     auto total = std::chrono::duration_cast<std::chrono::milliseconds>(post_stop - pre_start).count();
     
-    printf("Pre proc cost %lldms.\n", pre_proc);
-    printf("Infer cost %lldms.\n", infer_proc);
-    printf("Post proc cost %lldms.\n", post_proc);   
-    printf("Total cost %lldms.\n", total);
+    std::cout << "Pre proc cost " << pre_proc << "ms" << '\n';
+    std::cout << "Infer cost " << infer_proc << "ms" << '\n';
+    std::cout << "Post proc cost " << post_proc << "ms" << '\n';
+    std::cout << "Total cost " << total << "ms" << '\n';
 
     cv::Mat annotated = of::DrawDetections(bus_image, detections);
     std::string image_output_dir = "outputs/images/";

@@ -1,5 +1,5 @@
 #include <memory>
-#include <cstdio>
+#include <iostream>
 #include <cassert>
 #include <cstdlib>
 #include <ctime>
@@ -35,11 +35,10 @@ int main() {
     std::unique_ptr<of::InferSession> infer_session;
     infer_session.reset(of::NewTrtInferSession(config));
   
-    printf("Mnist infer start...\n");
+    std::cout << "Mnist infer start..." << '\n';
     srand(unsigned(time(nullptr)));
     int target_cls_id = rand() % 10;
-    char pgm_path[50];
-    snprintf(pgm_path, 50, "data/mnist/%d.pgm", target_cls_id);
+    std::string pgm_path = "data/mnist/" + std::to_string(target_cls_id) + ".pgm";
     auto pgm = of::ReadPGMFile(pgm_path);
     
     auto input_tensor = infer_session->GetTensorView("input3"); 
@@ -50,9 +49,9 @@ int main() {
     
     assert(classification.class_id == target_cls_id && 
            classification.confidence > 0.9f);
-    printf("class id=%d, confidence=%f\n", classification.class_id, 
-                                           classification.confidence);
-    printf("Mnist infer finish...\n");
+    std::cout << "class id=" << classification.class_id 
+              << " confidence=" << classification.confidence << '\n';
+    std::cout << "Mnist infer finish... " << '\n';
   } catch(const std::exception& exp) {
     fprintf(stderr, "Error: %s\n", exp.what());
     return 1;
