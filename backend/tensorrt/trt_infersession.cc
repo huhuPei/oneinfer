@@ -3,6 +3,7 @@
 #include <chrono>
 #include <vector>
 #include <algorithm>
+#include <limits>
 #include <cuda_runtime_api.h>
 #include <NvInfer.h>
 
