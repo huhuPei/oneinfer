@@ -110,6 +110,11 @@ class TrtInferSession: public InferSession {
   TrtInferSession(const TrtAppConfig& config);
   virtual ~TrtInferSession();
   virtual void Infer();
+  virtual void InferAsync() { }
+  virtual void Wait() { }
+  virtual bool IsPending() { return false; }
+  virtual void Processed() { }
+  virtual void SetSlot(int slot) { }
   virtual TensorView GetTensorView(const std::string& tensor_name, bool on_device=false);
   
   TrtInferSession(const TrtInferSession&) = delete;
